@@ -9,7 +9,7 @@ import (
 var Queue = list.New()
 
 func EnQueue(operationId string, operationType string, payload models.ChangeDomainStateModel) {
-	Queue.PushBack(models.Operation{Id: operationId, Status: types.OPERATION_STATUS_PENDING, Type: operationType, Payload: payload})
+	Queue.PushBack(&models.Operation{Id: operationId, Status: types.OPERATION_STATUS_PENDING, Type: operationType, Payload: payload})
 }
 
 func DeQueue() {

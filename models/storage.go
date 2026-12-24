@@ -10,5 +10,5 @@ type InMemoryDB struct {
 }
 
 type DBAddr struct {
-	DB *map[string]InMemoryDB
+	DB *map[string]*InMemoryDB
 }
