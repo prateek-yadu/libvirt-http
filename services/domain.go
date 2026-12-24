@@ -1,13 +1,12 @@
 package services
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/prateek-yadu/libvirt-http/db"
 	"github.com/prateek-yadu/libvirt-http/models"
-	"github.com/prateek-yadu/libvirt-http/queues"
 	"github.com/prateek-yadu/libvirt-http/types"
+	"net/http"
 )
 
 func ListDomains(c *gin.Context) {
@@ -32,12 +31,23 @@ func ChangeDomainState(c *gin.Context) {
 	// create operation id
 	operationId := uuid.NewString()
 
+	// stores operation information
+	var operation *models.InMemoryDB
+
 	// send operation to queue
 	switch requestBody.Action {
 	case "start":
-		queues.EnQueue(operationId, types.START_INSTANCE_OPERATION, requestBody)
+		db.Add(operationId, types.START_INSTANCE_OPERATION, requestBody)
+		operation = db.Get(operationId)
 	}
 
 	// send response
-	c.JSON(http.StatusOK, "Changing domain state")
+	c.JSON(http.StatusOK, gin.H{
+		"operation_id":   operationId,
+		"operation_type": operation.Type,
+		"status":         operation.Status,
+		"created_at":     operation.CreatedAt,
+		"updated_at":     operation.UpdatedAt,
+		"err":            operation.Err,
+	})
 }

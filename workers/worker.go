@@ -1,0 +1,66 @@
+package workers
+
+import (
+	"container/list"
+	"fmt"
+	"github.com/prateek-yadu/libvirt-http/connections"
+	"github.com/prateek-yadu/libvirt-http/db"
+	"github.com/prateek-yadu/libvirt-http/models"
+	"github.com/prateek-yadu/libvirt-http/queues"
+	"github.com/prateek-yadu/libvirt-http/types"
+	"log"
+)
+
+func RunWorker(queueAddr *list.List) {
+
+	conn := connections.Ptr
+	queue := queueAddr
+
+	for {
+		front := queue.Front()
+
+		if front != nil {
+			// check operation type
+			operation := front.Value.(*models.Operation)
+
+			db.UpdateOperationStatus(operation.Id, types.OPERATION_STATUS_RUNNING)
+
+			switch operation.Type {
+			case "start_instance":
+				startDomain(conn, operation.Payload.(models.ChangeDomainStateModel).Domain, operation)
+			}
+
+			queues.DeQueue()
+			continue
+		}
+	}
+}
+
+func startDomain(ptr *models.LibvirtPtr, domainName string, operation *models.Operation) {
+
+	// find domain
+	conn := ptr.Conn
+
+	dom, err := conn.LookupDomainByName(domainName)
+
+	if dom == nil {
+		fmt.Println("dom does not exists")
+		return
+	}
+
+	if err != nil {
+		// fail operation
+		log.Println(err)
+		dom.Free()
+
+		db.UpdateOperationStatus(operation.Id, types.OPERATION_STATUS_FAILED)
+		return
+	}
+
+	// start domain
+	dom.Create()
+	dom.Free()
+
+	// update operation status to success
+	db.UpdateOperationStatus(operation.Id, types.OPERATION_STATUS_COMPLETED)
+}
