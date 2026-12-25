@@ -10,4 +10,6 @@ func domainRequtes(rg *gin.RouterGroup) {
 
 	domains.GET("/", services.ListDomains)
 
+	domains.PUT("/:domain/state", services.ChangeDomainState)
+
 }
