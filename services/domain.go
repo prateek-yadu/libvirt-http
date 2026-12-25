@@ -39,6 +39,9 @@ func ChangeDomainState(c *gin.Context) {
 	case "start":
 		db.Add(operationId, types.START_INSTANCE_OPERATION, requestBody)
 		operation = db.Get(operationId)
+	case "stop":
+		db.Add(operationId, types.STOP_INSTANCE_OPERATION, requestBody)
+		operation = db.Get(operationId)
 	}
 
 	// send response

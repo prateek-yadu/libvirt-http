@@ -2,6 +2,7 @@ package types
 
 var (
 	START_INSTANCE_OPERATION = "start_instance"
+	STOP_INSTANCE_OPERATION = "stop_instance"
 )
 
 var (
